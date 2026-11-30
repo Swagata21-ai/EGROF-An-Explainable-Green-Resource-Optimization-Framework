@@ -1,0 +1,367 @@
+**SHARDA UNIVERSITY**
+
+**PROJECT BASED LEARNING (PBL-3) LAB**
+
+**(Department of Computer Science ****&**** Engineering)**
+
+**EGROF**
+
+**Explainable Green Resource Optimization Framework for Sustainable AWS Cloud**
+
+**B.TECH**** 3rd YEAR**
+
+**SEMESTER: 5th**
+
+**SESSION: 2025-2026**
+
+**Submitted By:**
+
+**Swagata Sinha (2024104171)**
+
+**SECTION: CSK**
+
+**Submitted To**
+
+**Dr. ****Sandeep**** Kumar**
+
+**DEPARTMENT OF COMPUTER SCIENCE ****&**** ENGINEERING**
+
+**SHARDA SCHOOL OF COMPUTING SCIENCE AND ENGINEERING**
+
+**SHARDA UNIVERSITY, GREATER NOIDA**
+
+# Table of Contents
+
+Project Title	3
+
+Team / Group Formation	3
+
+Technologies to be used	3
+
+Tools	3
+
+Problem Statement	4
+
+Literature Survey	4
+
+Project Description	5
+
+Project Modules: Design / Algorithm	6
+
+Implementation Methodology	7
+
+Result & Conclusion	9
+
+Future Scope and Further Enhancement of the Project	10
+
+Advantages of this Project	11
+
+Outcome	11
+
+References	12
+
+Signature	13
+
+# Project Title
+
+EGROF — Explainable Green Resource Optimization Framework for Sustainable AWS Cloud
+
+# Team / Group Formation
+
+| **S. No** | **Student Name** | **Roll Number** | **System ID** | **Role** |
+| --- | --- | --- | --- | --- |
+| 1 | Swagata Sinha | 2401010629 | 2024104171 | Design, ML Development, Cloud Engineering, Research |
+
+# Technologies to be used
+
+## 1) Cloud Platform
+
+- Cloud Platform: AWS (Amazon Web Services)
+
+- Services used: EC2, CloudWatch, S3, Lambda, IAM, SageMaker (limited retraining step), QuickSight (dashboard export only)
+
+## 2) Machine Learning / Data Science Environment
+
+- Google Colab (Python) — all preprocessing, model training, optimization and explainability logic
+
+- Libraries: pandas, numpy, scikit-learn, XGBoost, SHAP, matplotlib, boto3
+
+## 3) Data
+
+- Primary dataset: GWA-T-12 Bitbrains (fastStorage) — real, publicly available VM workload traces
+
+- Secondary validation dataset: real AWS EC2 + CloudWatch telemetry collected via a Lambda → S3 pipeline (t3.micro / t3.small pilot)
+
+- Tertiary cross-check dataset: AWS Customer Carbon Footprint Tool export (provider-reported LBM/MBM emissions)
+
+# Tools
+
+| **Tool Name** | **Purpose** |
+| --- | --- |
+| AWS EC2 | Provisions the compute instances (t3.micro, t3.small) used to generate the real telemetry validation pilot |
+| AWS CloudWatch | Collects CPU, memory, disk and network utilization metrics from running instances |
+| AWS Lambda | A "dumb pipe" that exports CloudWatch metrics to S3 — contains no estimation or decision logic |
+| AWS S3 | Stores raw telemetry and processed datasets |
+| AWS SageMaker | Used once, at the end of the pipeline, to retrain the selected model as a reproducibility / credibility step |
+| Amazon QuickSight | Builds and exports the final results dashboard, then the license is cancelled to control cost |
+| Google Colab | Hosts the entire ML pipeline: preprocessing, model training, estimation, optimization, and SHAP explainability |
+| scikit-learn / XGBoost | Trains and evaluates the Random Forest, XGBoost, Linear Regression and Decision Tree regressors |
+| SHAP (SHapley Additive exPlanations) | Generates global and per-prediction (local) explanations for the model's response-time predictions |
+| boto3 | Python SDK used to pull real AWS data from S3 into Colab |
+| AWS Customer Carbon Footprint Tool | Provides AWS's own provider-reported emissions figures, used to cross-check EGROF's independent estimates |
+
+# Problem Statement
+
+Existing approaches to cloud resource optimization are limited in several ways:
+
+- Black-box optimization: most ML/heuristic resource-optimization methods recommend a configuration without explaining why it was chosen, leaving operators unable to audit or trust the recommendation.
+
+- Single-objective focus: many systems optimize for cost alone or performance alone, rarely balancing cost, energy, carbon and performance together in one framework.
+
+- Energy and carbon are often fabricated or unclear: many green-cloud studies present energy/carbon figures without documenting the estimation methodology, or without being explicit that these are estimates rather than direct measurements.
+
+- Limited real-world validation: a large share of the reviewed literature (see Literature Survey) evaluates proposals only in simulation, without real cloud deployment.
+
+- Explainability is treated in isolation: recent surveys explicitly note that prediction, optimization and explainability are usually studied separately, rarely combined into a single, deployable, auditable pipeline.
+
+Absence of Framework: There is a lack of a practical, explainable, multi-objective framework that predicts cost, energy, carbon and performance for candidate AWS configurations, optimizes across all four objectives simultaneously, and explains — using SHAP — why a specific configuration was recommended over the alternatives.
+
+# Literature Survey
+
+*Font: Times New Roman; Font Size: 12, **Color** Black*
+
+A total of 38 papers spanning IEEE, Springer, MDPI, Elsevier and Wiley venues were reviewed (full table maintained separately as a research artifact). A recurring, explicit gap across the 2023–2026 surveys is that prediction, multi-objective optimization and explainability are studied in isolation — no reviewed work combines all three with real cloud deployment and a named composite sustainability score. The eight most representative entries are summarized below.
+
+| **S.No****.** | **Author(s)** | **Contribution** | **Limitation / Gap** |
+| --- | --- | --- | --- |
+| 1 | Karim et al., 2021 — BHyPreC (Base Paper) | Predicts CPU workload on the Bitbrains dataset using a Bi-LSTM model; the base paper this project extends. | Predicts workload only — no cost/energy/carbon estimation, no optimization, and no explainability layer. |
+| 2 | Kumar, Singh, et al., 2024 (Springer) | Systematic taxonomy of resource-consumption optimization strategies (prediction-based, heuristic, ML-based) in green cloud computing. | Limited coverage of explainability; surveyed methods remain black-box optimizers with no interpretability layer. |
+| 3 | IEEE, 2026 — Journal of Cloud Computing (Springer) | First known integration of multi-objective geo-distributed scheduling with distributionally robust chance constraints for sustainable cloud scheduling. | Mathematically rigorous optimization, but not human-interpretable; scheduling rationale is not exposed to operators. |
+| 4 | Sustainable Computing: Informatics & Systems, 2022 (Elsevier) | Reference taxonomy correlating Deep Reinforcement Learning design choices with energy-saving outcomes. | Explicitly flags an open gap: no work analysed offers reasoning behind scheduling decisions. |
+| 5 | Electronics, 2026 (MDPI) | Conceptual framework integrating AI, multi-agent systems, XAI and distributed architecture for transparent, resource-efficient energy management. | Notes that prior surveys treat prediction, optimization, and explainability in isolation — the gap EGROF is designed to close. |
+| 6 | Forecasting, 2025 (MDPI) | Shows SHAP is used in 62% of applied XAI studies and identifies three domain-specific explanation paradigms. | Notes that evaluation of explanation quality itself remains limited, directly relevant to validating EGROF's explanation layer. |
+| 7 | Salih et al., 2025 (Wiley / arXiv) | Clarifies when SHAP's global-and-local explanations are preferable to LIME's local-only approximations. | Both methods struggle with correlated features and cannot infer causality — a caveat for any XAI layer used in optimization. |
+| 8 | Tuli et al., 2021 (arXiv / Springer) | Establishes a holistic (energy + QoS + SLA) resource-management paradigm for edge/cloud environments. | Surrogate-model decisions are optimized but opaque; no explanation interface for scheduling choices. |
+
+# Project Description
+
+EGROF is a B.Tech research project that builds an explainable, ML-driven system for recommending resource-efficient AWS cloud configurations. Given a workload, EGROF predicts response time from real infrastructure telemetry, estimates cost, energy and carbon impact for candidate EC2 instance types using documented formulas, uses a weighted multi-objective index (the Green Cloud Health Score / Index, GCHS-GCHI) to rank feasible configurations under a performance constraint, and uses SHAP to explain — at both the global and the individual-prediction level — why a configuration was recommended, not just what was recommended.
+
+The project follows a real-data-first strategy: model development and validation are carried out on the Bitbrains GWA-T-12 fastStorage dataset (1,250 real VM traces from a production datacenter), and the same pipeline is then validated a second time on a real, self-collected AWS EC2/CloudWatch telemetry pilot (72 balanced records across t3.micro and t3.small instances under LOW/MEDIUM/HIGH/BURST workload scenarios). AWS's own Customer Carbon Footprint Tool export is used as a third, independent cross-check on the carbon figures. This triangulation — public benchmark data, self-collected real cloud telemetry, and provider-reported emissions — is a deliberate methodological choice to keep every reported number auditable and never fabricated.
+
+Research contribution: EGROF does not claim to invent machine learning, XAI, or green optimization individually. Its contribution is the integration and empirical evaluation of explainable prediction, multi-objective sustainability optimization, and a named composite score (GCHS/GCHI) within a single, real-AWS-validated framework — a combination the reviewed literature repeatedly flags as missing.
+
+# Project Modules: Design / Algorithm
+
+The system integrates six modules into a single feedback-informed pipeline, moving from raw workload data to an explained recommendation.
+
+## 1) Data Ingestion & Preprocessing Module
+
+- Loads the Bitbrains fastStorage traces and, separately, the real AWS CloudWatch telemetry pulled from S3 via boto3
+
+- Performs a time-aware (not random) train/test split — critical for time-series validity
+
+- Removes duplicates, audits missing values, checks for target leakage, and constructs lag features (t-1, t-2, t-3, t-6) for the Bitbrains pipeline
+
+## 2) ML Prediction Module
+
+- Trains four regression models — Random Forest, XGBoost, Linear Regression, and Decision Tree — to predict response_time_ms from utilization and network features
+
+- Evaluates every model on a held-out real test set using MAE, RMSE and R² (regression metrics; classification metrics such as accuracy or a confusion matrix do not apply)
+
+- Selects the best-performing model by R² on the held-out set
+
+## 3) Cost / Energy / Carbon Estimation Module
+
+- Maps each instance type to AWS TDP-based power coefficients (min/max watts) and applies AWS's data-centre Power Usage Effectiveness (PUE) factor
+
+- Computes energy (kWh), carbon (kgCO2e, via the EPA eGRID regional emission factor) and cost (USD, via on-demand pricing) per record — always labelled as estimates, never as direct measurements
+
+## 4) Green Cloud Health Score / Index (GCHS / GCHI) Module
+
+- Min-max normalizes cost, energy, carbon and performance across candidate instance types into 0–100 sub-scores
+
+- Combines the four sub-scores with equal (25%) default weights into a single composite sustainability score
+
+## 5) Multi-Objective Resource Optimization Module
+
+- Applies a performance floor (a minimum acceptable throughput, e.g. 85% of the best observed throughput) as a hard feasibility constraint
+
+- Ranks all feasible configurations by GCHS/GCHI score and recommends the top-ranked, feasible configuration
+
+## 6) Explainable Sustainability Recommendation (XAI) Module
+
+- Uses SHAP TreeExplainer (exact, not approximated, for tree-based models) to produce a global feature-importance ranking across the whole test set
+
+- Produces a local, per-prediction SHAP explanation showing which features pushed an individual prediction up or down, and by how much
+
+- Packages the GCHS/GCHI decision together with the SHAP explanation into a single human-readable recommendation artifact — explaining the recommendation itself, not just the underlying prediction
+
+# Implementation Methodology
+
+The project follows a clear split of responsibility between Google Colab (all intelligence: preprocessing, training, estimation, optimization, XAI) and AWS (infrastructure only: generating real telemetry, storing and moving data). This separation was a deliberate decision to keep AWS costs low, keep the estimation logic auditable in one place, and avoid duplicating decision logic inside Lambda.
+
+## A. Experimental Setup
+
+- Primary validation: Bitbrains GWA-T-12 fastStorage — 1,250 real VM traces, trained/evaluated on a time-aware split of the real trace data
+
+- Secondary validation: a real AWS pilot of 72 balanced records (36 t3.micro + 36 t3.small) generated from actual EC2 instances under four workload scenarios (LOW, MEDIUM, HIGH, BURST), with a 57/15 (80/20) train/test split, random_state = 42 for reproducibility
+
+## B. Feature Engineering & Data Quality
+
+- Feature correlation analysis on the AWS pilot found cpu_utilization_percent (r = 0.79), network_out_bytes (r = 0.74) and network_in_bytes (r = 0.68) as the strongest predictors of response_time_ms
+
+- Workload scenarios show a clear, monotonic escalation: mean response time rises from 23.2 ms (LOW) to 102.2 ms (MEDIUM) to 249.3 ms (HIGH) to 511.6 ms (BURST), confirming the synthetic-workload design mirrors real escalating demand
+
+- A target-leakage check confirmed response_time_ms is never present among the model's input features
+
+## C. Model Training and Selection
+
+- Four regressors were trained under identical conditions and compared on MAE, RMSE and R² (see Result & Conclusion for the full table)
+
+- Random Forest was selected as the production model on the highest held-out R²
+
+## D. Sustainability Estimation
+
+- Energy (kWh) = (AWS min/max watt coefficient × CPU utilization % × vCPU-hours), scaled by AWS's published data-centre PUE (1.135)
+
+- Carbon (kgCO2e) = Energy_kWh × Regional Emission Factor (EPA eGRID, ≈379 gCO2e/kWh for US-East-1)
+
+- Cost (USD) = AWS on-demand instance price × runtime hours
+
+- All three formulas are documented and citable (Masanet et al., 2020; Cloud Carbon Footprint methodology; EPA eGRID 2022) — never claimed as directly measured
+
+## E. Optimization and Explainability
+
+- The GCHS/GCHI composite score is computed per instance type and combined with a feasibility check against the performance floor
+
+- The feasible, top-ranked configuration is returned together with its cost/energy/carbon impact percentages relative to the alternative, plus global and local SHAP explanations
+
+## F. Independent Cross-Check
+
+- AWS's own Customer Carbon Footprint Tool export (36 monthly records, location-based and market-based methodology, EC2/S3/Other service breakdown) was ingested and analysed as a provider-reported cross-check against EGROF's independently estimated carbon figures
+
+# Result & Conclusion
+
+## 1) Model Performance (held-out real AWS test set, n = 15)
+
+| **Model** | **MAE (****ms****)** | **RMSE (****ms****)** | **R²** | **Rank** |
+| --- | --- | --- | --- | --- |
+| Random Forest | 32.81 | 48.51 | 0.9095 | 1 (Selected) |
+| XGBoost | 40.02 | 61.46 | 0.8548 | 2 |
+| Decision Tree | 43.53 | 77.09 | 0.7716 | 3 |
+| Linear Regression | 112.80 | 166.27 | -0.0627 | 4 |
+
+Random Forest was selected as the production model, explaining 90.95% of the variance in real held-out response-time data. Linear Regression's negative R² confirms the response-time relationship is non-linear, justifying the use of tree-ensemble methods.
+
+## 2) Sustainability Estimation (per instance type, AWS pilot)
+
+| **Instance Type** | **Cost (USD)** | **Energy (kWh)** | **Carbon (kgCO2e)** | **GCHS / GCHI** |
+| --- | --- | --- | --- | --- |
+| t3.small | 0.0450 | 0.00402 | 0.00152 | 75.0 (Rank 1) |
+| t3.micro | 0.0239 | 0.00439 | 0.00166 | 25.0 (Rank 2) |
+
+Across the full 72-record pilot: total runtime = 4.46 hours, total estimated energy = 0.0084 kWh, total estimated carbon = 0.00319 kgCO2e, total estimated cost = $0.069. All figures are computed from real CloudWatch CPU utilization using AWS's published watt coefficients and PUE, and are explicitly reported as estimates.
+
+## 3) EGROF Optimization Recommendation
+
+Under an 85% performance-floor constraint (minimum acceptable throughput = 83.72 RPS against a best observed 98.49 RPS), both instance types were feasible. EGROF recommended t3.small (GCHS/GCHI = 75.00/100) over t3.micro (25.00/100):
+
+- Cost impact: −88.14% (t3.small is far cheaper per the pilot's runtime profile)
+
+- Energy impact: +8.44%   |   Carbon impact: +8.44%
+
+- Throughput change: −10.14%   |   Response-time improvement: +17.63%
+
+Reasoning surfaced by EGROF: t3.small scores higher on the composite sustainability/health index, achieves a lower mean response time (193.2 ms vs 234.6 ms), and still satisfies the required performance floor.
+
+## 4) Explainability (SHAP)
+
+Global feature importance (mean absolute SHAP value across the test set):
+
+| **Feature** | **Mean │SHAP│** | **Rank** |
+| --- | --- | --- |
+| cpu_utilization_percent | 116.44 | 1 (Top feature) |
+| network_out_bytes | 19.47 | 2 |
+| throughput_rps | 12.97 | 3 |
+| memory_utilization_percent | 7.30 | 4 |
+| network_in_bytes | 6.73 | 5 |
+| disk_utilization_percent | 2.84 | 6 |
+
+cpu_utilization_percent dominates the model's decisions, consistent with its 0.79 correlation with response time. For an individual test record (actual = 20.35 ms, predicted = 22.75 ms), the local SHAP explanation showed cpu_utilization_percent (value = 1.47%) as the strongest single contributor (SHAP = −167.68), decreasing the predicted response time — demonstrating that EGROF can explain not just the aggregate model, but each individual recommendation.
+
+## 5) Independent Cross-Check: AWS-Reported Emissions
+
+AWS's own Customer Carbon Footprint Tool export (36 monthly records, Sept 2025–July 2026) reported total location-based emissions of 0.006802 and market-based emissions of 0.001715 (in the tool's native units), with market-based emissions running 25.2% of location-based — evidence of AWS's own carbon-free-energy purchases. EC2 was directly responsible for a measurable share of the account's reported emissions, and 96% of all reported activity was concentrated in the US-East (N. Virginia) region — the same region EGROF's own estimation formulas assume (EPA eGRID ≈ 379 gCO2e/kWh). This provider-reported dataset was used as an external sanity check rather than as EGROF's primary carbon figure, consistent with the project's "never fabricate, always document" estimation principle.
+
+## Conclusion
+
+EGROF demonstrates that an explainable, ML-driven, multi-objective framework can recommend resource-efficient AWS configurations while remaining fully auditable. Across two independent real datasets — the Bitbrains fastStorage traces used for model development, and a self-collected AWS EC2/CloudWatch pilot used for end-to-end validation — the pipeline achieved strong predictive performance (R² = 0.91 on real held-out data), produced a defensible composite sustainability ranking (GCHS/GCHI), and explained its own recommendation at both the global and individual-prediction level using SHAP, rather than presenting a black-box output. Cross-checking against AWS's own provider-reported emissions further supports the credibility of the estimation methodology. This directly answers the project's core research question: an explainable ML-based multi-objective framework can identify a configuration that improves the composite sustainability score and response time while remaining within the required performance constraint — closing the interpretability gap repeatedly flagged as open in the reviewed literature.
+
+# Future Scope and Further Enhancement of the Project
+
+- Full baseline comparison (B0–B3): formally quantify EGROF (B3) against a do-nothing baseline (B0), a cost-only optimizer (B1), and a green-only optimizer (B2) across the complete experiment matrix
+
+- Scale the real AWS validation pilot beyond 72 records and beyond two instance types (e.g. t3.large, m5 family) for a statistically stronger comparison
+
+- SHAP explanation consistency: test explanation stability across repeated runs using bootstrap resampling and rank correlation, an open gap identified during the project's own gap analysis
+
+- Measure EGROF's own pipeline compute/carbon footprint (training + inference cost), currently unreported, so the framework's own sustainability overhead is transparent
+
+- Complete the deferred SageMaker retraining step (Step 12.5) for a reproducible, resume-credible production retrain of the selected model
+
+- Continuous, automated real-time data collection (rather than a fixed pilot window), as flagged by the mentor as a target capability
+
+- Multi-cloud comparative analysis: extend the estimation and optimization modules to Azure and GCP pricing/carbon data for broader applicability
+
+- Predictive (proactive) scaling: use the trained response-time model to forecast demand ahead of time rather than optimizing only on current/historical telemetry
+
+# Advantages of this Project
+
+*Font: Times New Roman; Font Size: 12, **Color** Black*
+
+- Students and Researchers: a practical, reproducible framework for studying explainable, sustainability-aware cloud optimization on real cloud data, not just simulation
+
+- Cloud/ML Engineers: a documented pattern for combining multi-target regression, multi-objective optimization and SHAP explainability in a single AWS-native pipeline
+
+- Organizations: a cost-, energy- and carbon-aware recommendation method that never fabricates sustainability numbers and documents every formula used
+
+- Evaluators / Auditors: every recommendation is traceable to a specific SHAP value and a specific GCHS/GCHI score, rather than an opaque model output
+
+- Sustainability Advocates: supports responsible cloud resource consumption (aligned with SDG 12) by making the trade-off between cost, energy and carbon explicit and explainable rather than hidden inside a black-box optimizer
+
+# Outcome
+
+The EGROF pipeline has progressed from a defined canonical schema through real-data model training, sustainability estimation, multi-objective optimization, and SHAP-based explainability, validated on both a public real-world benchmark (Bitbrains) and a self-collected real AWS telemetry pilot, with AWS's own provider-reported emissions used as an independent cross-check. The outcome of this project is research-oriented: the combined claim — real AWS implementation, multi-objective recommendation, SHAP explanation of the recommendation itself (not just the prediction), and a named composite sustainability score (GCHS/GCHI) — is absent as a combination from the reviewed literature, positioning the work for submission as a research paper contributing to the academic literature on explainable, sustainable cloud resource management.
+
+# References
+
+*Font: Times New Roman; Font Size: 12, **Color** Black*
+
+1. M. S. Karim, M. R. Rahman, et al., "BHyPreC: A Novel Bi-LSTM Based Hybrid Recurrent Neural Network Model to Predict the CPU Workload of Cloud Virtual Machine," IEEE Access, 2021.
+
+2. S. Shen et al., "GWA-T-12 Bitbrains Grid Workloads Archive dataset (fastStorage)," Delft University of Technology.
+
+3. E. Masanet, A. Shehabi, N. Lei, S. Smith, and J. Koomey, "Recalibrating global data center energy-use estimates," Science, vol. 367, no. 6481, pp. 984–986, 2020.
+
+4. Cloud Carbon Footprint, "Methodology," ThoughtWorks, open-source documentation, 2023.
+
+5. U.S. Environmental Protection Agency, "Emissions & Generation Resource Integrated Database (eGRID)," 2022.
+
+6. Amazon Web Services, "Customer Carbon Footprint Tool — Documentation," AWS, 2025.
+
+7. Amazon Web Services, "CloudWatch Metrics and Monitoring," AWS, 2025.
+
+8. S. M. Lundberg and S.-I. Lee, "A Unified Approach to Interpreting Model Predictions (SHAP)," NeurIPS, 2017.
+
+9. Kumar, J., Singh, A. K., et al., "Green Cloud Computing & Sustainability: a taxonomy of resource-optimization strategies," Journal of Grid Computing (Springer), 2024.
+
+10. Salih, A., et al., "A Perspective on Explainable AI Methods: SHAP and LIME," Advanced Intelligent Systems (Wiley), 2025.
+
+11. Tuli, S., et al., "HunterPlus: AI-based energy-efficient task scheduling for cloud–fog computing," 2021.
+
+# Signature
+
+| **Student Name** | **Student Sign** | **Faculty Name ****&**** Sign** |
+| --- | --- | --- |
+| Swagata Sinha |  | Dr. Avinash Kumar |

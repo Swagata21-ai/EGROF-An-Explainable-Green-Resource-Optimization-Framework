@@ -1,0 +1,167 @@
+**EGROF**
+
+**Explainable Green Resource Optimization Framework for Sustainable AWS Cloud**
+
+*Project Summary **&** Implementation Plan*
+
+# **1. What We Are Building**
+
+EGROF is a B.Tech research project that builds an explainable, ML-driven system for recommending resource-efficient AWS cloud configurations. Given a workload, EGROF predicts cost, performance, energy, and estimated carbon impact for candidate configurations, uses multi-objective optimization to recommend the best feasible configuration, and uses Explainable AI (SHAP) to justify why that configuration was chosen — not just what was chosen.
+
+**In one sentence: EGROF trains ML models to predict cost, energy, and performance for different cloud configurations, optimizes for the greenest feasible option, explains the recommendation with SHAP, validates the approach on real AWS data, and packages the results as a research paper.**
+
+# **2. Core Research Question**
+
+Can an explainable ML-based multi-objective optimization framework reduce cloud resource consumption, cost, estimated energy usage, and carbon impact while maintaining acceptable application performance?
+
+- Can ML predict relevant workload/resource outcomes accurately?
+
+- Can optimization identify better configurations than naive baselines?
+
+- Can EGROF reduce cost, resource usage, energy, and estimated carbon?
+
+- Can performance / SLA requirements be maintained throughout?
+
+- Can XAI meaningfully explain each recommendation?
+
+# **3. Division of Labor: ****Colab**** vs. AWS**
+
+The project follows a clear split of responsibility, decided deliberately to keep AWS costs low and the ML pipeline auditable:
+
+| **Layer** | **Role** | **Details** |
+| --- | --- | --- |
+| Google Colab | All intelligence | Preprocessing, feature engineering, ML training (RF, XGBoost, GBM, Linear Regression), model evaluation, multi-objective optimization, SHAP/XAI, all cost/energy/carbon estimation formulas, all research visualizations |
+| AWS (EC2, CloudWatch, S3, Lambda) | Infrastructure only | Generate real workload metrics, store data, move data. Lambda is a “dumb pipe” only — it exports CloudWatch data to S3 and contains no estimation logic |
+| AWS SageMaker | Final model retraining (Step 12.5 only) | Once the best model is selected in Colab, it is retrained once via a SageMaker Training Job for reproducibility and resume/interview credibility — not a parallel pipeline |
+| Amazon QuickSight | Final dashboard only | Activated briefly at the end, used to build and export the dashboard, then the license is cancelled |
+
+# **4. Canonical Feature Schema (Fixed ****From**** Day 1)**
+
+A single schema is defined once and used everywhere — synthetic data, real data, preprocessing, and the optimizer all conform to it. This means moving from synthetic to real data later is a case of swapping the input file, not rebuilding the pipeline.
+
+## **Input Features**
+
+- instance_type (t3.micro / t3.small / t3.medium / t3.large)
+
+- vcpus, memory_gb (derived from instance_type lookup table)
+
+- instance_count (1, 2, 4, 8)
+
+- cpu_utilization_pct, memory_utilization_pct
+
+- network_in_mbps, network_out_mbps
+
+- request_rate_rps
+
+- workload_scenario (low / medium / high / changing)
+
+## **Target Variables**
+
+- response_time_ms — measured
+
+- throughput_rps — measured
+
+- cost_usd_hr — estimated (AWS Pricing API formula, in Colab)
+
+- energy_kwh — estimated (TDP-based formula, in Colab)
+
+- carbon_gco2 — estimated (energy × grid emission factor, in Colab)
+
+# **5. Estimation Methodology (Documented, Never Fabricated)**
+
+Energy and carbon are never claimed as directly measured. Both are calculated in a single auditable Colab module (src/metrics/estimators.py) using documented, citable formulas:
+
+- Energy (kWh) = (TDP_watts × CPU_utilization/100 × instance_count × runtime_hours) / 1000
+
+- Carbon (gCO₂) = Energy_kWh × Regional_Emission_Factor (EPA eGRID, US-East-1 ≈ 379 gCO₂/kWh)
+
+- Cost (USD/hr) = AWS On-Demand price per instance × instance_count
+
+*References: **Masanet** et al. (2020), Science 367(6481); Cloud Carbon Footprint methodology; EPA **eGRID** 2022.*
+
+# **6. Baselines Used for Comparison**
+
+| **Baseline** | **Description** |
+| --- | --- |
+| B0 — Current / Default | Existing configuration, no optimization applied |
+| B1 — Cost-only optimization | Minimizes cost only, ignores energy/carbon |
+| B2 — Green-only optimization | Minimizes energy + carbon only, ignores cost |
+| B3 — EGROF | Multi-objective: Cost + Energy + Carbon + Performance + XAI explanation |
+
+# **7. Dataset Strategy**
+
+- Phase 1: Synthetic data generated in Colab, structured to exactly mirror the real experiment matrix (4 instance types × 4 instance counts × 4 workload levels × 3 repetitions = 192 rows)
+
+- Phase 2: Real data collected from controlled EC2 + CloudWatch experiments, using the identical schema
+
+- This enables a secondary research finding: synthetic-to-real transferability of the trained models
+
+# **8. Implementation Order**
+
+| **Step** | **What** | **Where** |
+| --- | --- | --- |
+| 1 | Define canonical feature schema (schema.py) | Colab |
+| 2 | Generate synthetic data mirroring the real experiment matrix | Colab |
+| 3 | Build schema-validated preprocessing pipeline | Colab |
+| 4 | Build estimation module (cost / energy / carbon formulas) | Colab |
+| 5 | Train and evaluate ML models (RF, XGBoost, GBM, Linear Regression) | Colab |
+| 6 | Build multi-objective optimization module | Colab |
+| 7 | Build SHAP / XAI explanation pipeline | Colab |
+| 8 | Baseline comparison (B0–B3) + all visualizations | Colab |
+| 9 | Set up IAM, S3, CloudWatch billing alarms | AWS |
+| 10 | Deploy Lambda as a dumb CloudWatch → S3 pipe | AWS |
+| 11 | Run EC2 experiments — real data lands in S3 | AWS |
+| 12 | Pull real data into Colab via boto3; re-run full pipeline | Colab |
+| 12.5 | Retrain final selected model once via SageMaker Training Job | AWS |
+| 13 | Build QuickSight dashboard, export figures, then cancel license | AWS |
+| 14 | Write research paper | Docs |
+
+# **9. Cost ****&**** Timeline**
+
+**Total estimated AWS cost: **~$35–$40 USD
+
+**Non-AWS cost: **$0 (Google Colab is free)
+
+**Phase 1 — ****Colab**** pipeline: **2–3 weeks
+
+**Phase 2 — AWS integration: **1–2 weeks
+
+**Phase 3 — Research paper: **2–4 weeks
+
+*Cost safeguard: CloudWatch billing alarms set at $10, $25, and $50; EC2 instances terminated immediately after each experiment run; **QuickSight** cancelled right after dashboard export.*
+
+# **10. Expected Contributions ****&**** Outcomes**
+
+## **Research Contribution**
+
+EGROF does not claim to invent ML, XAI, or green optimization individually. Its contribution is the integration and empirical evaluation of explainability, multi-objective optimization, and green metrics (cost + energy + carbon + performance) within a single AWS-native framework — validated against defined baselines with real experimental data.
+
+## **Skills Demonstrated**
+
+- Cloud engineering: EC2, S3, CloudWatch, IAM, Lambda, SageMaker, QuickSight
+
+- ML engineering: multi-target regression, model selection, leakage-free evaluation
+
+- Explainable AI: SHAP-based technical and human-readable explanations
+
+- Multi-objective / Pareto optimization under real-world constraints
+
+- Research methodology: baseline design, statistical testing, honest measured-vs-estimated reporting
+
+- Technical writing: full research paper draft
+
+# **11. Guiding Principles**
+
+- Never fabricate energy or carbon measurements — always estimated, always documented
+
+- Never recommend fewer resources if performance requirements are violated
+
+- Never overclaim novelty — contribution is integration + empirical evaluation, not invention
+
+- One source of truth for estimation logic (Colab), never duplicated in Lambda
+
+- Every recommendation must be explainable from actual SHAP output, never invented
+
+*Document generated as a working reference for the EGROF project plan. Implementation begins with Step 1 — canonical feature schema (schema.py).*
+
+“Existing studies extensively address AI-based green cloud optimization, while explainability is often absent or studied separately; EGROF investigates their integration for performance-constrained, multi-objective AWS resource recommendations and validates the approach using controlled real-cloud experiments.”

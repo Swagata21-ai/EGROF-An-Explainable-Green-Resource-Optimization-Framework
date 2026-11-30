@@ -1,0 +1,45 @@
+# **EGROF AWS Implementation**
+
+# **VPC Configuration**
+
+**Instance 1: t3.micro**
+
+**Lambda Function: EGROF-CloudWatch-to-S3**
+
+**Test Events:**
+
+**Instance 1: t3.****small**
+
+LOW
+
+High
+
+Burst
+
+| Scenario | Requests | Concurrency | Throughput (RPS) | Mean Response (ms) | Failed |
+| --- | --- | --- | --- | --- | --- |
+| LOW | 100 | 2 | **67.31** | **29.712** | 0 |
+| MEDIUM | 500 | 10 | **94.08** | **106.294** | 0 |
+| HIGH | 1,000 | 25 | **93.17** | **268.329** | 0 |
+| BURST | 1,000 | 50 | **90.98** | **549.561** | 0 |
+
+T3.small 
+
+T3.micro
+
+LOW
+
+Medium
+
+High
+
+Burst
+
+| Scenario | Requests | Concurrency | Throughput | Response Time | Failed |
+| --- | --- | --- | --- | --- | --- |
+| LOW | 100 | 2 | **99.25 RPS** | **20.151 ms** | 0 |
+| MEDIUM | 500 | 10 | **100.56 RPS** | **99.439 ms** | 0 |
+| HIGH | 1000 | 25 | **99.96 RPS** | **250.105 ms** | 0 |
+| BURST | 1000 | 50 | **100.20 RPS** | **498.995 ms** | 0 |
+
+T3.micro

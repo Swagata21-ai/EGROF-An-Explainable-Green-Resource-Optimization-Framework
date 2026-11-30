@@ -1,0 +1,160 @@
+**EGROF — PBL-3 Evaluation-1 Prep**
+
+**Explainable Green Resource Optimization Framework for Sustainable AWS Cloud**
+
+**1. Quick-answer table **
+
+| Item | Your answer |
+| --- | --- |
+| Dataset | GWA-T-12 Bitbrains (fastStorage) — real VM workload traces, publicly available |
+| Dataset size | 1,250 VMs, 11,221,800 raw rows (before cleaning); trained on 1,000,000 rows, tested on 300,000 real held-out rows |
+| Year | Dataset originally published by Delft University of Technology; your training/evaluation run: 2026 |
+| Attributes | 9 model features: cpu_cores, cpu_capacity_mhz, cpu_usage_mhz (lag 1/2/3/6), memory_utilization (lag 1), network_in/out (lag 1) |
+| Model | Random Forest Regressor + XGBoost Regressor |
+| Epochs | **Not applicable** — RF/XGBoost are tree ensembles, not epoch-trained. |
+| Precision / Recall / F1 / Confusion Matrix | **Not applicable** — EGROF is a regression problem (predicting continuous CPU usage), not classification |
+| Accuracy | Use **R²** instead — the regression equivalent |
+| Loss | Use **MAE / RMSE** instead |
+| Your actual metrics | **RF: MAE=199.41, RMSE=1112.30, R²=0.927 · ****XGBoost****: MAE=203.14, RMSE=1123.97, R²=0.926** |
+
+**2. Rubric component-by-component talking points**
+
+**Objectives and Methodology of Project Proposal (PO1)**
+
+- **Research question:** Can an explainable, ML-based multi-objective optimization framework reduce cloud cost, energy, and carbon impact while maintaining performance?
+
+- **Methodology:** Predict resource usage with ML → estimate cost/energy/carbon from predictions → multi-objective optimization selects the greenest feasible config → SHAP explains *why* that config was chosen.
+
+- **Base paper:** BHyPreC (Karim et al., IEEE Access, 2021) — predicts CPU workload using Bi-LSTM on Bitbrains data. **EGROF extends this** by adding cost/energy/carbon estimation, multi-objective optimization, SHAP-based explanation of the *recommendation* (not just the prediction), and a composite sustainability score.
+
+**Identification of Necessary Tools/Formulas (PO5)**
+
+- **Tools:** Google Colab, Python, scikit-learn, XGBoost, SHAP, pandas
+
+- **Formulas (documented, never fabricated):** 
+
+- Energy (kWh) = (TDP_watts × CPU_util% × instance_count × runtime_hrs) / 1000
+
+- Carbon (gCO₂) = Energy_kWh × Regional_Emission_Factor (EPA eGRID, ≈379 gCO₂/kWh for US-East-1)
+
+- Cost (USD/hr) = AWS on-demand price × instance_count
+
+- **Key principle to state:** *"Energy and carbon are never claimed as directly measured — they are estimated using documented, citable formulas, and this is a deliberate methodological honesty decision."*
+
+**Identification of the Modules (PO2)**
+
+1. Data ingestion & preprocessing (Bitbrains loader, cleaning, lag features)     
+
+2. ML prediction module (RF, XGBoost)
+
+3. Cost/Energy/Carbon estimation module (estimators.py logic)
+
+4. Multi-objective optimization module (in progress)
+
+5. SHAP explainability module (done)
+
+6. Baseline comparison module B0–B3 (in progress)
+
+**Working with High Level Design (PO3)**
+
+Bitbrains real VM data
+
+        ↓
+
+Preprocessing + feature engineering (lag features)
+
+        ↓
+
+ML Prediction (RF / XGBoost) → predicted CPU usage
+
+        ↓
+
+Cost / Energy / Carbon Estimators
+
+        ↓
+
+Multi-Objective Optimizer → best config recommendation
+
+        ↓
+
+SHAP Explainability → why this config was chosen
+
+        ↓
+
+Baseline Comparison (B0-B3) → proves EGROF beats naive approaches
+
+**Working with Low Level Design (for each module) (PO4)**
+
+- **Preprocessing:** time-aware train/test split (not random — critical for time-series validity), duplicate removal, lag feature construction (t-1, t-2, t-3, t-6 intervals)
+
+- **ML module:** RandomForestRegressor(n_estimators=100, max_depth=20) and XGBRegressor(n_estimators=300, max_depth=8, learning_rate=0.05); evaluated via MAE/RMSE/R² on held-out real data
+
+- **SHAP module:** TreeExplainer (exact method for tree models, not approximated); global summary plot + per-prediction explanation
+
+- **Estimator module:** VM → AWS instance-type mapping by memory tier, then TDP/pricing lookup table applied per predicted utilization
+
+**Communication (Presentation) (PO10)**
+
+- Lead with the **real result**, not the pipeline mechanics: *"We trained and validated on 300,000 real held-out VM records from a real **datacenter**, achieving R²=0.927 — meaning our model explains 92.7% of the variance in real future CPU demand."*
+
+- Have the SHAP explanation example ready to show/describe (a concrete "why" for one prediction) — evaluators respond well to a live example, not just a metric.
+
+- If challenged on RF/XGBoost vs. deep learning: *"Our base paper used Bi-LSTM; we intentionally chose tree ensembles for stronger interpretability with SHAP, and they need far less data than LSTM."*
+
+**Project Design Report (PO12)**
+
+- Make sure the report explicitly states: base paper (BHyPreC), dataset (Bitbrains, real not synthetic), metrics used and why (regression, not classification), and current real results.
+
+- Include a short "Known Limitations / Next Steps" section — optimization (Step 6) and baseline comparison (Step 8) are still in progress. Evaluators respect honesty about what's done vs. planned far more than vague overclaiming.
+
+============================================================
+
+RANDOM FOREST FEATURE IMPORTANCE
+
+============================================================
+
+                 feature  importance
+
+     cpu_usage_mhz_lag_1    0.427258
+
+     cpu_usage_mhz_lag_2    0.250289
+
+     cpu_usage_mhz_lag_3    0.179774
+
+     cpu_usage_mhz_lag_6    0.094240
+
+        cpu_capacity_mhz    0.017455
+
+               cpu_cores    0.011858
+
+  network_out_mbps_lag_1    0.006801
+
+   network_in_mbps_lag_1    0.006486
+
+memory_utilization_lag_1    0.005839
+
+============================================================
+
+XGBOOST FEATURE IMPORTANCE
+
+============================================================
+
+                 feature  importance
+
+     cpu_usage_mhz_lag_1    0.790245
+
+     cpu_usage_mhz_lag_2    0.162445
+
+               cpu_cores    0.011061
+
+     cpu_usage_mhz_lag_6    0.008700
+
+   network_in_mbps_lag_1    0.006886
+
+     cpu_usage_mhz_lag_3    0.006463
+
+  network_out_mbps_lag_1    0.005900
+
+        cpu_capacity_mhz    0.004299
+
+memory_utilization_lag_1    0.004001
