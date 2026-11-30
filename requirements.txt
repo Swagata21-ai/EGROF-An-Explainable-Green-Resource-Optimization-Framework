@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+xgboost
+shap
+matplotlib
+seaborn
+openpyxl
+requests
+kagglehub
+boto3
+streamlit
+plotly
