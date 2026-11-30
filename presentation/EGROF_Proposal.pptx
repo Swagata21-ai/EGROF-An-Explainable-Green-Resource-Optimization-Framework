@@ -1,0 +1,143 @@
+## Slide 1
+
+EGROF
+
+Explainable Green Resource Optimization Framework for Sustainable AWS Cloud
+
+Project Based Learning Proposal  
+Project Author: Swagata Sinha
+
+## Slide 2
+
+Problem Definition & Motivation
+
+Modern cloud workloads are frequently over‑provisioned or under‑provisioned, yielding higher cost and lower resource efficiency. Configuration choices require trade‑offs between Cost, Energy, Carbon impact and Performance. Cost‑only optimisation can harm sustainability or SLA compliance.
+Key challenge: decision transparency — stakeholders ask, “Why did the model recommend this configuration?” This motivates an explainable optimisation approach that balances multiple objectives while exposing feature‑level reasoning.
+
+## Slide 3
+
+Research Question & Objectives
+
+Research question: Can an explainable ML‑based multi‑objective optimisation framework reduce cloud resource consumption, cost, estimated energy usage and carbon impact while maintaining acceptable application performance?
+
+Develop ML pipeline for performance/resource prediction.
+Estimate cost, energy and carbon impact from measured signals.
+Design multi‑objective resource optimiser with performance constraints.
+Apply SHAP for feature‑level explanations of recommendations.
+Validate framework using controlled AWS EC2 + CloudWatch experiments.
+Compare EGROF against defined baselines (B0–B3).
+
+## Slide 4
+
+Literature Survey — Reviewed Matrix
+
+Summary categories from the uploaded literature matrices:
+
+Green cloud / energy‑aware optimisation
+ML‑based cloud resource optimisation
+Workload prediction
+Carbon‑aware optimisation
+Multi‑objective optimisation
+XAI / SHAP
+Explainable cloud / data‑centre decision making
+
+In the reviewed literature matrix: 25 reviewed papers · 18 without XAI · 6 with XAI · 1 discussing XAI/interpretability as a future gap area.
+
+## Slide 5
+
+Research Gap & Closest Related Work
+
+Three gap levels identified from the literature:
+
+Integration: ML prediction, green optimisation, carbon awareness and XAI often treated separately.
+Decision explainability: Feature‑level reasoning for configuration recommendations is often missing.
+Empirical AWS validation: Many studies rely on simulation or domain datasets; fewer perform controlled AWS experiments.
+
+Close related work acknowledged: SHERA (explainable AI for VM scheduling), CARBON‑DQN and carbon‑aware scheduling research. EGROF distinguishes itself by combining explainability + multi‑objective sustainability/performance constraints + controlled AWS validation.
+
+## Slide 6
+
+Problem → Gap → EGROF
+
+## Slide 7
+
+EGROF Technical Architecture
+
+Layers & components:
+
+AWS — Infrastructure / Data Collection
+
+EC2 (experiments) · CloudWatch metrics → Lambda (CloudWatch → S3 pipe) · S3 data store
+
+Google Colab — Intelligence
+
+Data preprocessing · Feature engineering · ML training (RF, XGBoost, GBM, Linear) · Model evaluation · Estimation (cost, energy, carbon) · Multi‑objective optimiser · SHAP explanations
+
+Operational Outputs
+
+SageMaker (final retraining) · QuickSight dashboard / export · Recommended configuration + SHAP explanation
+
+Lambda is a CloudWatch → S3 data pipe only. ML, optimisation and estimations run in Colab / SageMaker.
+
+## Slide 8
+
+EGROF Technical Architecture
+
+## Slide 9
+
+Data, Features & Metrics
+
+Input features
+
+instance_type · vcpus · memory_gb · instance_count
+cpu_utilization_pct · memory_utilization_pct
+network_in_mbps · network_out_mbps · request_rate_rps · workload_scenario
+
+Measured targets
+
+MEASURED: response_time_ms · throughput_rps
+
+Estimated targets
+
+ESTIMATED: cost_usd_hr · energy_kwh · carbon_gco2
+
+EGROF does NOT directly measure AWS carbon emissions; carbon is estimated using energy × regional emission factors.
+
+## Slide 10
+
+Methodology — ML + Optimisation + XAI
+
+Pipeline overview: Data → Preprocessing → Model training → Model evaluation → Prediction → Cost/Energy/Carbon estimation → Multi‑objective optimisation → Performance/SLA constraint → Recommended configuration → SHAP explanation.
+
+Models
+
+Random Forest · XGBoost · Gradient Boosting Machine · Linear Regression — models are compared empirically.
+
+Explainability
+
+SHAP provides feature‑level contribution scores for predictions and recommended configurations. SHAP explains model behaviour; it does not imply causality.
+
+Optimiser
+
+Multi‑objective optimiser balances cost, estimated energy, estimated carbon, and performance constraints; configurations violating SLA constraints are invalid.
+
+## Slide 11
+
+Experimental Design, Baselines & Evaluation Plan
+
+PHASE 1 — Synthetic: 4 instance types × 4 instance counts × 4 workload levels × 3 repetitions = 192 rows (controlled matrix).
+PHASE 2 — Real AWS: EC2 experiments → CloudWatch → S3 → Colab → same ML + optimisation + XAI pipeline for validation.
+
+Baselines
+
+B0 — Default/current configuration
+B1 — Cost‑only optimisation
+B2 — Green‑only optimisation
+B3 — EGROF (cost + estimated energy + estimated carbon + performance constraint + SHAP explanation)
+
+Evaluation Plan — Not Experimental Results
+
+Prediction: model error / accuracy metrics
+Optimisation: cost, estimated energy, estimated carbon, resource efficiency, SLA compliance
+Explainability: SHAP global and per‑recommendation explanations
+Transferability: synthetic → real AWS comparison
