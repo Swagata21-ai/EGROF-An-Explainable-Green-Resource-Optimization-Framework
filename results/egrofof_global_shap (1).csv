@@ -1,0 +1,7 @@
+feature,mean_abs_shap
+cpu_utilization_percent,113.79248508545541
+network_out_bytes,21.071918909243365
+throughput_rps,20.004351499552953
+network_in_bytes,8.129292879501705
+memory_utilization_percent,6.914910620459686
+disk_utilization_percent,4.574503320125271

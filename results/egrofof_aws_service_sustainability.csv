@@ -1,0 +1,4 @@
+service,records,lbm_emissions_kgco2e,mbm_emissions_kgco2e,scope_2_lbm_emissions,scope_2_mbm_emissions,scope_3_lbm_emissions,scope_3_mbm_emissions,cfe_savings_kgco2e
+Other,19,0.006153,0.001364,0.004368,0.000287,0.001758,0.001049,0.004789
+AmazonEC2,10,0.0006490000000000001,0.00035099999999999997,0.000268,1.7e-05,0.00037600000000000003,0.000332,0.000298
+AmazonS3,7,0.0,0.0,0.0,0.0,0.0,0.0,0.0
