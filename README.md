@@ -59,4 +59,4 @@ Karim et al., *BHyPreC*, IEEE Access, 2021.
 MIT. See [LICENSE](LICENSE).
 
 ## Author
-Swagata Sinha, B.Tech CSE, Sharda University. Supervisor: Dr. Sandeep Kumar.
+Swagata Sinha, B.Tech CSE, Sharda University. Mentor: Dr. Sandeep Kumar Sir and Gaurav Raj Sir
